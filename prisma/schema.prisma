@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING // en attente de paiement
+  PAID
+  PREPARING
+  SHIPPING
+  DELIVERED
+  CANCELLED
+}
+
+enum PhotoKind {
+  CLIENTE
+  PARTENAIRE
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  phone        String     @unique
+  email        String?
+  passwordHash String
+  commune      String
+  landmark     String
+  role         Role       @default(CLIENT)
+  createdAt    DateTime   @default(now())
+  cart         CartItem[]
+  orders       Order[]
+  reviews      Review[]
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  name        String
+  category    String
+  description String
+  imageUrl    String?
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  variants    Variant[]
+  images      ProductImage[]
+}
+
+model Variant {
+  id        String     @id @default(cuid())
+  productId String
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String // ex. "16 pouces · Noir"
+  price     Int // en FCFA
+  stock     Int        @default(0)
+  active    Boolean    @default(true)
+  cartItems CartItem[]
+
+  @@unique([productId, label])
+}
+
+model CartItem {
+  userId    String
+  variantId String
+  quantity  Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@id([userId, variantId])
+}
+
+model Order {
+  id            String       @id @default(cuid())
+  number        Int          @unique @default(autoincrement())
+  trackingToken String       @unique
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  status        OrderStatus  @default(PENDING)
+  recipient     String
+  phone         String
+  commune       String
+  landmark      String
+  deliveryFee   Int
+  total         Int
+  courierName   String?
+  courierPhone  String?
+  createdAt     DateTime     @default(now())
+  items         OrderItem[]
+  events        OrderEvent[]
+  payments      Payment[]
+  review        Review?
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId String?
+  name      String // copie au moment de l'achat
+  label     String
+  price     Int
+  quantity  Int
+}
+
+model OrderEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+}
+
+model Payment {
+  id            String    @id @default(cuid())
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  transactionId String    @unique
+  amount        Int
+  provider      String
+  confirmedAt   DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  rating    Int
+  comment   String
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model GalleryPhoto {
+  id        String    @id @default(cuid())
+  url       String
+  caption   String
+  kind      PhotoKind @default(CLIENTE)
+  createdAt DateTime  @default(now())
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, position])
+}

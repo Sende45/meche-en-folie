@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+*.log
+.vercel/
+
+# Fichiers générés automatiquement
+*.tsbuildinfo
+next-env.d.ts
