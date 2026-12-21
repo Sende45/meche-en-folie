@@ -1,7 +1,5 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import {
@@ -10,22 +8,23 @@ import {
   Truck,
   ShieldCheck,
   Headphones,
-  Sparkles,
-  ImageOff,
 } from "lucide-react";
 
 import { db } from "@/lib/db";
+import { fcfa } from "@/lib/format";
+import { categoryUrl } from "@/lib/categories";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { FadeIn } from "@/components/animations/FadeIn";
 
-type ProductPageProps = {
+type Props = {
   params: Promise<{ id: string }>;
 };
 
 export async function generateMetadata({
   params,
-}: ProductPageProps): Promise<Metadata> {
+}: Props): Promise<Metadata> {
   const { id } = await params;
 
   const product = await db.product.findFirst({
@@ -33,19 +32,15 @@ export async function generateMetadata({
   });
 
   if (!product) {
-    return {
-      title: "Produit introuvable",
-    };
+    return { title: "Produit introuvable" };
   }
 
   return {
     title: product.name,
-    description:
-      product.description ||
-      `Découvrez ${product.name} chez Mèches en Folie.`,
+    description: product.description,
     openGraph: {
       title: product.name,
-      description: product.description || "",
+      description: product.description,
       images: product.imageUrl
         ? [product.imageUrl]
         : [],
@@ -55,7 +50,7 @@ export async function generateMetadata({
 
 export default async function ProductPage({
   params,
-}: ProductPageProps) {
+}: Props) {
   const { id } = await params;
 
   const product = await db.product.findFirst({
@@ -68,6 +63,9 @@ export default async function ProductPage({
         where: { active: true },
         orderBy: { price: "asc" },
       },
+      images: {
+        orderBy: { position: "asc" },
+      },
     },
   });
 
@@ -76,6 +74,11 @@ export default async function ProductPage({
   const available = product.variants.filter(
     (variant) => variant.stock > 0
   );
+
+  const photos = [
+    ...(product.imageUrl ? [product.imageUrl] : []),
+    ...product.images.map((image) => image.url),
+  ];
 
   const relatedProducts = await db.product.findMany({
     where: {
@@ -88,41 +91,33 @@ export default async function ProductPage({
         where: { active: true },
       },
     },
-    orderBy: { createdAt: "desc" },
     take: 4,
+    orderBy: { createdAt: "desc" },
   });
 
   return (
-    <>
-      {/* FIL D'ARIANE */}
-      <FadeIn>
-        <nav
-          aria-label="Fil d'Ariane"
-          className="flex flex-wrap items-center gap-2 text-xs text-[#52615a]"
-        >
-          <Link href="/">Accueil</Link>
-          <ChevronRight size={14} />
+    <div className="flex flex-col gap-8 py-6 md:py-10">
+      <nav
+        aria-label="Fil d'Ariane"
+        className="flex flex-wrap items-center gap-2 text-xs text-[#52615a]"
+      >
+        <Link href="/">Accueil</Link>
+        <ChevronRight size={14} />
 
-          <Link href="/boutique">Boutique</Link>
-          <ChevronRight size={14} />
+        <Link href="/boutique">Boutique</Link>
+        <ChevronRight size={14} />
 
-          <Link
-            href={`/boutique?categorie=${encodeURIComponent(
-              product.category
-            )}`}
-          >
-            {product.category}
-          </Link>
+        <Link href={categoryUrl(product.category)}>
+          {product.category}
+        </Link>
 
-          <ChevronRight size={14} />
+        <ChevronRight size={14} />
 
-          <span className="font-semibold text-brand">
-            {product.name}
-          </span>
-        </nav>
-      </FadeIn>
+        <span className="font-semibold text-brand">
+          {product.name}
+        </span>
+      </nav>
 
-      {/* RETOUR BOUTIQUE */}
       <Link
         href="/boutique"
         className="inline-flex w-fit items-center gap-2 text-sm font-semibold"
@@ -131,64 +126,50 @@ export default async function ProductPage({
         Retour à la boutique
       </Link>
 
-      {/* FICHE PRODUIT */}
-      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-16">
-        {/* PHOTO */}
+      <section className="grid grid-cols-1! items-start gap-8 lg:grid-cols-2! lg:gap-16">
         <FadeIn>
-          <div className="group relative aspect-[3/4] overflow-hidden rounded-3xl bg-[#e3ece7]">
-            {product.imageUrl ? (
-              <Image
-                src={product.imageUrl}
-                alt={product.name}
-                fill
-                preload
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-3 text-brand">
-                <ImageOff size={48} />
-                <span>Photo bientôt disponible</span>
-              </div>
-            )}
-
-            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-brand backdrop-blur-md">
-              {product.category}
-            </span>
-          </div>
+          <ProductGallery
+            key={product.id}
+            name={product.name}
+            images={photos}
+          />
         </FadeIn>
 
-        {/* INFORMATIONS PRODUIT */}
-        <FadeIn delay={0.15}>
-          <div className="flex flex-col gap-6 lg:py-8">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-gold">
-              <Sparkles size={16} />
+        <FadeIn delay={0.1}>
+          <div className="flex flex-col gap-6 lg:py-6">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9a7945]">
               Mèches en Folie
             </span>
 
             <h1>{product.name}</h1>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  available.length > 0
+                className={`size-2.5 rounded-full ${
+                  available.length
                     ? "bg-emerald-600"
                     : "bg-red-500"
                 }`}
               />
 
-              <span
-                className={`text-sm font-semibold ${
-                  available.length > 0
-                    ? "text-emerald-700"
-                    : "text-red-600"
-                }`}
-              >
-                {available.length > 0
+              <span className="text-sm font-semibold">
+                {available.length
                   ? "Disponible"
                   : "Rupture de stock"}
               </span>
             </div>
+
+            {available.length > 0 && (
+              <div>
+                <span className="muted">
+                  À partir de
+                </span>
+
+                <p className="text-3xl font-bold text-brand">
+                  {fcfa(available[0].price)}
+                </p>
+              </div>
+            )}
 
             <p className="whitespace-pre-line leading-relaxed text-[#52615a]">
               {product.description}
@@ -196,87 +177,132 @@ export default async function ProductPage({
 
             <div className="h-px bg-[#d5dfd9]" />
 
-            {/* SÉLECTION DU MODÈLE */}
-            <ProductPurchase
-              variants={available.map((variant) => ({
-                id: variant.id,
-                label: variant.label,
-                price: Number(variant.price),
-                stock: variant.stock,
-              }))}
-            />
+            {available.length > 0 ? (
+              <ProductPurchase
+                variants={available.map((variant) => ({
+                  id: variant.id,
+                  label: variant.label,
+                  price: variant.price,
+                  stock: variant.stock,
+                }))}
+              />
+            ) : (
+              <div className="rounded-xl bg-[#e3ece7] p-5 text-sm text-brand">
+                Ce produit est momentanément indisponible.
+                Contactez-nous pour connaître les prochains
+                arrivages.
+              </div>
+            )}
 
-            {/* SERVICES */}
             <div className="flex flex-col gap-5 rounded-2xl border border-[#d5dfd9] bg-white p-6">
-              <div className="flex items-center gap-4">
-                <Truck size={24} className="text-brand" />
+              {[
+                {
+                  icon: Truck,
+                  title: "Livraison",
+                  text: "Recevez votre commande à Abidjan.",
+                },
+                {
+                  icon: ShieldCheck,
+                  title: "Suivi de commande",
+                  text: "Suivez votre commande depuis votre compte.",
+                },
+                {
+                  icon: Headphones,
+                  title: "Conseils personnalisés",
+                  text: "Notre équipe vous accompagne dans votre choix.",
+                },
+              ].map((service) => {
+                const Icon = service.icon;
 
-                <div>
-                  <p className="text-sm font-bold">
-                    Livraison
-                  </p>
-                  <p className="muted">
-                    Recevez votre commande à Abidjan.
+                return (
+                  <div
+                    key={service.title}
+                    className="flex items-center gap-4"
+                  >
+                    <Icon
+                      size={24}
+                      className="shrink-0 text-brand"
+                    />
+
+                    <div>
+                      <p className="text-sm font-bold">
+                        {service.title}
+                      </p>
+
+                      <p className="muted">
+                        {service.text}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col divide-y divide-[#d5dfd9] rounded-2xl border border-[#d5dfd9] bg-white px-5">
+              <details className="py-4">
+                <summary className="cursor-pointer font-semibold text-brand">
+                  Informations complémentaires
+                </summary>
+
+                <div className="flex flex-col gap-3 pt-4 text-sm text-[#52615a]">
+                  <p>Catégorie : {product.category}</p>
+
+                  <p className="whitespace-pre-line">
+                    {product.description}
                   </p>
                 </div>
-              </div>
+              </details>
 
-              <div className="flex items-center gap-4">
-                <ShieldCheck
-                  size={24}
-                  className="text-brand"
-                />
+              <details className="py-4">
+                <summary className="cursor-pointer font-semibold text-brand">
+                  Conseils d'entretien
+                </summary>
 
-                <div>
-                  <p className="text-sm font-bold">
-                    Suivi de commande
-                  </p>
-                  <p className="muted">
-                    Suivez votre colis depuis votre compte.
-                  </p>
-                </div>
-              </div>
+                <p className="pt-4 text-sm leading-relaxed text-[#52615a]">
+                  Demandez à notre équipe les conseils
+                  adaptés à la matière et à la texture de
+                  votre produit.
+                </p>
+              </details>
 
-              <div className="flex items-center gap-4">
-                <Headphones
-                  size={24}
-                  className="text-brand"
-                />
+              <details className="py-4">
+                <summary className="cursor-pointer font-semibold text-brand">
+                  Livraison et assistance
+                </summary>
 
-                <div>
-                  <p className="text-sm font-bold">
-                    À votre écoute
-                  </p>
-                  <p className="muted">
-                    Besoin d'aide pour choisir votre modèle ?
-                  </p>
-                </div>
-              </div>
+                <p className="pt-4 text-sm text-[#52615a]">
+                  Consultez les options de livraison lors
+                  de votre commande ou contactez nos boutiques.
+                </p>
+
+                <Link
+                  href="/nos-boutiques"
+                  className="mt-3 inline-block text-sm font-semibold underline"
+                >
+                  Contacter nos boutiques
+                </Link>
+              </details>
             </div>
           </div>
         </FadeIn>
       </section>
 
-      {/* PRODUITS SIMILAIRES */}
       {relatedProducts.length > 0 && (
         <section className="flex flex-col gap-6 py-10">
           <FadeIn>
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
-              Complete your look
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9a7945]">
+              Complétez votre look
             </span>
 
             <h2>Vous aimerez aussi</h2>
-
-            <p className="muted mt-2">
-              Découvrez d'autres modèles de notre collection.
-            </p>
           </FadeIn>
 
           <div className="grid">
             {relatedProducts.map((item, index) => (
               <FadeIn
                 key={item.id}
-                delay={index * 0.1}
+                delay={index * 0.08}
+                className="h-full"
               >
                 <ProductCard product={item} />
               </FadeIn>
@@ -284,6 +310,6 @@ export default async function ProductPage({
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

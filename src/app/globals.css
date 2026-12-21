@@ -715,3 +715,152 @@ tbody tr:hover {
     scroll-behavior: auto !important;
   }
 }
+/* ========================================
+   BANNIÈRE — SLIDE + TYPEWRITER
+======================================== */
+
+.announcement-bar {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--green-dark);
+  color: var(--white);
+  padding: 7px 16px;
+  isolation: isolate;
+}
+
+.announcement-track {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.announcement-text {
+  --slide-duration: 12s;
+
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+
+  font-family: "Montserrat", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+
+  will-change: transform, clip-path;
+  backface-visibility: hidden;
+
+  animation:
+    announcementSlide var(--slide-duration) linear infinite alternate,
+    announcementTyping calc(var(--slide-duration) * 2) steps(43, end) infinite;
+}
+
+/* DÉPLACEMENT ALLER-RETOUR */
+
+@keyframes announcementSlide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(
+      max(0px, calc(100cqw - 100%)),
+      0,
+      0
+    );
+  }
+}
+
+/* APPARITION PROGRESSIVE DES LETTRES */
+
+@keyframes announcementTyping {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  20%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* TABLETTE */
+
+@media (max-width: 1024px) {
+  .announcement-text {
+    --slide-duration: 8s;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+  .announcement-bar {
+    padding: 7px 10px;
+  }
+
+  .announcement-text {
+    --slide-duration: 5s;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* ACCESSIBILITÉ */
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-text {
+    animation: none !important;
+    transform: none;
+    clip-path: none;
+    will-change: auto;
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* ========================================
+   HERO — TITRE ANIMÉ
+======================================== */
+
+.hero-animated-title {
+  font-family: "Playfair Display", Georgia, serif;
+  color: #ffffff;
+}
+
+.hero-title-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero-title-letter {
+  display: inline-block;
+
+  animation: heroLetterReveal 800ms
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroLetterReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 25px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ACCESSIBILITÉ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title-letter {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}

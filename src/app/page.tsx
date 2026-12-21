@@ -2,9 +2,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   Truck,
-  ShieldCheck,
+  ShoppingBag,
   Sparkles,
-  Headphones,
+  ScanFace,
 } from "lucide-react";
 
 import { ProductCard } from "@/components/ProductCard";
@@ -24,6 +24,8 @@ export default async function Home() {
     take: 4,
   });
 
+  const heroTitle = "La qualité au meilleur prix.";
+
   return (
     <>
       {/* HERO SECTION */}
@@ -38,12 +40,10 @@ export default async function Home() {
           boxSizing: "border-box",
         }}
       >
-
         <div className="relative isolate h-[clamp(320px,110vw,520px)] w-full shrink-0 overflow-hidden md:absolute md:inset-0 md:h-full md:overflow-visible md:isolation-auto">
           <HeroCarousel />
         </div>
 
-        {/* DÉGRADÉ POUR LA LISIBILITÉ */}
         <div
           className="absolute inset-0 -z-10 hidden md:block"
           style={{
@@ -53,69 +53,111 @@ export default async function Home() {
         />
 
         <div className="hero-content relative z-10 w-full! max-w-none! bg-[#12402f] px-6! py-9! md:w-auto! md:bg-transparent md:px-[6vw]! md:py-16!">
-          <FadeIn>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white">
-              <Sparkles size={14} className="motion-safe:animate-pulse" />
-              Beauty begins with you
-            </span>
-          </FadeIn>
 
-          <FadeIn delay={0.15}>
-            <h1 className="max-w-2xl text-white text-3xl! leading-tight! md:text-5xl! lg:text-6xl!">
-              Des mèches qui vous ressemblent.
-            </h1>
-          </FadeIn>
+          {/* TITRE ANIMÉ */}
+          <h1
+            className="hero-animated-title max-w-2xl text-white text-3xl! leading-tight! md:text-5xl! lg:text-6xl!"
+            aria-label={heroTitle}
+          >
+            {heroTitle
+              .split(" ")
+              .map((word, wordIndex, words) => (
+                <span key={wordIndex} aria-hidden="true">
+                  <span className="hero-title-word">
+                    {Array.from(word).map(
+                      (letter, letterIndex) => (
+                        <span
+                          key={letterIndex}
+                          className="hero-title-letter"
+                          style={{
+                            animationDelay: `${
+                              150 +
+                              (
+                                words
+                                  .slice(0, wordIndex)
+                                  .join("").length +
+                                letterIndex
+                              ) * 65
+                            }ms`,
+                          }}
+                        >
+                          {letter}
+                        </span>
+                      )
+                    )}
+                  </span>
 
-          <FadeIn delay={0.3}>
-            <p className="max-w-lg text-base leading-relaxed text-white/80">
-              Révélez votre beauté avec notre collection
-              de perruques, mèches et tissages.
-              Trouvez le style qui vous ressemble.
-            </p>
-          </FadeIn>
+                  {wordIndex < words.length - 1 ? " " : ""}
+                </span>
+              ))}
+          </h1>
 
-          <FadeIn delay={0.45}>
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
-              <Link href="/boutique" className="btn gold">
-                Découvrir la collection
-                <ArrowRight size={18} className="motion-safe:animate-pulse transition-transform" />
-              </Link>
+          <p className="max-w-lg text-base leading-relaxed text-white/80">
+            Révélez votre beauté avec notre collection
+            de perruques, mèches et tissages.
+            Trouvez le style qui vous ressemble.
+          </p>
 
-              <Link href="/galerie" className="btn light">
-                Nos inspirations
-              </Link>
-            </div>
-          </FadeIn>
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+
+            <Link href="/boutique" className="btn gold">
+              Découvrir la collection
+              <ArrowRight size={18} />
+            </Link>
+
+            <Link href="/galerie" className="btn light">
+              Nos inspirations
+            </Link>
+
+          </div>
         </div>
       </section>
 
-      {/* AVANTAGES */}
+      {/* RACCOURCIS INTERACTIFS */}
       <section className="grid grid-cols-1! gap-5 py-10 sm:grid-cols-2! lg:grid-cols-4! lg:gap-6 lg:py-14">
+
         {[
           {
             icon: Sparkles,
-            title: "Beauté & qualité",
-            text: "Une sélection pensée pour vous",
+            title: "Parcours & Biographie",
+            text: "Découvrez l'histoire de la marque",
+            href: "/a-propos",
+          },
+          {
+            icon: ShoppingBag,
+            title: "Mon panier",
+            text: "Retrouvez votre sélection",
+            href: "/panier",
           },
           {
             icon: Truck,
-            title: "Livraison",
-            text: "Recevez votre commande",
+            title: "Mes livraisons",
+            text: "Suivez vos commandes et votre historique",
+            href: "/compte/livraisons",
           },
           {
-            icon: ShieldCheck,
-            title: "Suivi de commande",
-            text: "Suivez votre colis en ligne",
-          },
-          {
-            icon: Headphones,
-            title: "À votre écoute",
-            text: "Un accompagnement personnalisé",
+            icon: ScanFace,
+            title: "Amy",
+            text: "Votre conseillère beauté IA",
+            href: "/amy",
           },
         ].map((item, index) => (
-          <FadeIn key={item.title} delay={index * 0.1} className="h-full">
-            <div className="group flex h-full min-h-[210px] flex-col items-center justify-center gap-4 rounded-2xl border border-[#d5dfd9] bg-white px-5 py-8 text-center transition-all duration-300 hover:border-[#12402f]! hover:bg-[#12402f]! hover:shadow-xl motion-safe:hover:-translate-y-1">
-              <div className="flex size-16 items-center justify-center rounded-full bg-[#e3ece7] transition-colors duration-300 group-hover:bg-[#ffffff]/10 motion-safe:animate-bounce" style={{ animationDuration: "3.6s", animationDelay: `${index * 0.25}s` }}>
+          <FadeIn
+            key={item.title}
+            delay={index * 0.1}
+            className="h-full"
+          >
+            <Link
+              href={item.href}
+              className="group flex h-full min-h-[210px] cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border border-[#d5dfd9] bg-white px-5 py-8 text-center transition-all duration-300 hover:border-[#12402f]! hover:bg-[#12402f]! hover:shadow-xl motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c5a572]"
+            >
+              <div
+                className="flex size-16 items-center justify-center rounded-full bg-[#e3ece7] transition-colors duration-300 group-hover:bg-white/10 motion-safe:animate-bounce"
+                style={{
+                  animationDuration: "3.6s",
+                  animationDelay: `${index * 0.25}s`,
+                }}
+              >
                 <item.icon
                   size={28}
                   className="text-[#12402f]! transition-colors duration-300 group-hover:text-[#c5a572]!"
@@ -127,8 +169,11 @@ export default async function Home() {
                 {item.title}
               </span>
 
-              <p className="text-sm leading-relaxed text-[#52615a]! transition-colors duration-300 group-hover:text-[#e3ece7]!">{item.text}</p>
-            </div>
+              <p className="text-sm leading-relaxed text-[#52615a]! transition-colors duration-300 group-hover:text-[#e3ece7]!">
+                {item.text}
+              </p>
+
+            </Link>
           </FadeIn>
         ))}
       </section>
@@ -136,7 +181,6 @@ export default async function Home() {
       {/* LES TROIS UNIVERS */}
       <section className="flex flex-col gap-10 py-12 md:py-20">
 
-        {/* TITRE DE SECTION */}
         <FadeIn>
           <div className="flex flex-col items-center gap-4 text-center">
 
@@ -158,7 +202,6 @@ export default async function Home() {
           </div>
         </FadeIn>
 
-        {/* COLLECTIONS */}
         <div className="grid grid-cols-1! gap-6 sm:grid-cols-3! md:gap-8">
 
           {[
@@ -191,7 +234,6 @@ export default async function Home() {
                 className="group flex flex-col gap-4 text-center"
               >
 
-                {/* PHOTO COLLECTION */}
                 <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-[#e3ece7]">
 
                   <div
@@ -206,12 +248,10 @@ export default async function Home() {
 
                 </div>
 
-                {/* TITRE COLLECTION */}
                 <h3 className="text-xl font-semibold text-[#12402f] transition-colors group-hover:text-[#9a7945] md:text-2xl">
                   {collection.title}
                 </h3>
 
-                {/* DESCRIPTION COLLECTION */}
                 <p className="text-sm text-[#52615a] md:text-base">
                   {collection.description}
                 </p>
@@ -223,14 +263,10 @@ export default async function Home() {
 
         </div>
 
-        {/* BOUTON COLLECTION */}
         <FadeIn>
           <div className="flex justify-center pt-4">
 
-            <Link
-              href="/boutique"
-              className="btn"
-            >
+            <Link href="/boutique" className="btn">
               Explorer la collection
               <ArrowRight size={18} />
             </Link>
@@ -243,8 +279,10 @@ export default async function Home() {
       {/* NOUVEAUTÉS */}
       {products.length > 0 && (
         <section className="flex flex-col gap-6 py-6">
+
           <FadeIn>
             <div className="flex flex-wrap items-end justify-between gap-4">
+
               <div>
                 <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
                   Just arrived
@@ -264,6 +302,7 @@ export default async function Home() {
                 Toute la collection
                 <ArrowRight size={18} />
               </Link>
+
             </div>
           </FadeIn>
 
@@ -278,72 +317,125 @@ export default async function Home() {
               </FadeIn>
             ))}
           </div>
+
         </section>
       )}
 
-      {/* GALERIE CLIENTES ET CALL TO ACTION */}
+      {/* GALERIE ET CALL TO ACTION */}
       <div
         className="mt-12 md:mt-20"
-        style={{ width: "100vw", maxWidth: "none", marginLeft: "calc(50% - 50vw)", marginRight: "calc(50% - 50vw)" }}
+        style={{
+          width: "100vw",
+          maxWidth: "none",
+          marginLeft: "calc(50% - 50vw)",
+          marginRight: "calc(50% - 50vw)",
+        }}
       >
+
         <section className="flex flex-col overflow-hidden bg-[#e3ece7] md:flex-row">
+
           <div className="flex flex-col items-start justify-center px-8 py-14 md:w-[44%] md:px-12 lg:px-[7vw] lg:py-20">
+
             <FadeIn>
               <div className="flex flex-col items-start gap-5">
+
                 <span className="text-xs font-bold uppercase tracking-[0.25em] text-brand">
                   Real women. Real beauty.
                 </span>
+
                 <div className="h-px w-12 bg-[#b29560]" />
+
                 <h2 className="m-0! text-3xl! leading-tight! lg:text-5xl!">
                   Elles nous font confiance.
                 </h2>
+
                 <p className="max-w-md leading-relaxed text-[#52615a]">
-                  Des styles différents, des personnalités uniques. Découvrez les inspirations de notre communauté Mèches en Folie.
+                  Des styles différents, des personnalités
+                  uniques. Découvrez les inspirations de
+                  notre communauté Mèches en Folie.
                 </p>
+
                 <Link href="/galerie" className="btn">
                   Découvrir la galerie
                   <ArrowRight size={18} />
                 </Link>
+
               </div>
             </FadeIn>
+
           </div>
+
           <div
             role="img"
             aria-label="Inspiration coiffure Mèches en Folie"
             className="min-h-[320px] bg-cover bg-center md:w-[56%] md:min-h-[460px] lg:min-h-[520px]"
             style={{
-              backgroundImage: "url('https://res.cloudinary.com/lacnn0m0/image/upload/f_auto/q_auto/Screenshot_20261217_040532_Instagram.jpg')",
+              backgroundImage:
+                "url('https://res.cloudinary.com/lacnn0m0/image/upload/f_auto/q_auto/Screenshot_20261217_040532_Instagram.jpg')",
               backgroundPosition: "center 40%",
             }}
           />
+
         </section>
 
-        {/* CALL TO ACTION */}
         <section
           className="relative isolate overflow-hidden border-t border-[#c5a572]/40 px-6 py-14 text-center md:py-20"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, #245b44 0%, #12402f 55%, #0a2b1e 100%)" }}
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 0%, #245b44 0%, #12402f 55%, #0a2b1e 100%)",
+          }}
         >
-          <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-40 -z-10 h-96 w-96 rounded-full border border-[#c5a572]/15" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -right-24 -z-10 h-[420px] w-[420px] rounded-full border border-[#c5a572]/15" />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 -top-40 -z-10 h-96 w-96 rounded-full border border-[#c5a572]/15"
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-48 -right-24 -z-10 h-[420px] w-[420px] rounded-full border border-[#c5a572]/15"
+          />
+
           <FadeIn>
             <div className="mx-auto flex max-w-3xl flex-col items-center gap-5">
+
               <div className="flex items-center gap-4 text-[#c5a572]">
+
                 <span className="h-px w-10 bg-[#c5a572]/60" />
-                <Sparkles size={28} className="motion-safe:animate-pulse" aria-hidden="true" />
+
+                <Sparkles
+                  size={28}
+                  className="motion-safe:animate-pulse"
+                  aria-hidden="true"
+                />
+
                 <span className="h-px w-10 bg-[#c5a572]/60" />
+
               </div>
+
               <h2 className="m-0! text-3xl! leading-tight! text-white! md:text-4xl!">
                 Votre prochain look commence ici.
               </h2>
-              <p className="max-w-lg text-white/80" style={{ color: "#e3ece7" }}>
-                Trouvez la coiffure qui révèle votre personnalité et sublime votre beauté.
+
+              <p
+                className="max-w-lg text-white/80"
+                style={{ color: "#e3ece7" }}
+              >
+                Trouvez la coiffure qui révèle votre
+                personnalité et sublime votre beauté.
               </p>
+
               <Link href="/boutique" className="btn gold group">
                 Explorer la boutique
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                <ArrowRight
+                  size={18}
+                  className="transition-transform group-hover:translate-x-1"
+                />
               </Link>
+
             </div>
           </FadeIn>
+
         </section>
       </div>
     </>

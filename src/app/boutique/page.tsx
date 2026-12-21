@@ -1,307 +1,389 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
+
 import {
   Search,
   SlidersHorizontal,
   ShoppingBag,
   ArrowRight,
-  X,
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
 
+import { db } from "@/lib/db";
+import {
+  CATEGORIES,
+  findCategory,
+} from "@/lib/categories";
+
+import { CategoryCard } from "@/components/CategoryCard";
 import { ProductCard } from "@/components/ProductCard";
 import { FadeIn } from "@/components/animations/FadeIn";
-import { db } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Boutique",
   description:
-    "Découvrez notre collection de perruques, mèches et tissages à Abidjan.",
+    "Découvrez nos mèches, perruques, frontales, closures et accessoires à Abidjan.",
 };
 
-type ShopParams = {
-  q?: string;
-  categorie?: string;
-  tri?: string;
-};
+type Params = Record<
+  string,
+  string | string[] | undefined
+>;
+
+function readParam(
+  value: string | string[] | undefined
+) {
+  return typeof value === "string"
+    ? value.trim().slice(0, 100)
+    : "";
+}
 
 export default async function Shop({
   searchParams,
 }: {
-  searchParams: Promise<ShopParams>;
+  searchParams: Promise<Params>;
 }) {
   const params = await searchParams;
 
-  const q = params.q?.trim() || "";
-  const categorie = params.categorie || "";
-  const tri = params.tri || "recent";
+  const q = readParam(params.q);
+  const categorie = readParam(params.categorie);
+  const tri = readParam(params.tri) || "recent";
+  const stock = readParam(params.stock);
 
-  const [products, categories] = await Promise.all([
-    db.product.findMany({
-      where: {
-        active: true,
-        ...(categorie && {
-          category: categorie,
-        }),
-        ...(q && {
-          name: {
-            contains: q,
-            mode: "insensitive",
-          },
-        }),
-      },
+  const selectedCategory = findCategory(categorie);
 
-      include: {
-        variants: {
-          where: { active: true },
+  const [products, databaseCategories] =
+    await Promise.all([
+      db.product.findMany({
+        where: {
+          active: true,
+          ...(q && {
+            OR: [
+              {
+                name: {
+                  contains: q,
+                  mode: "insensitive",
+                },
+              },
+              {
+                description: {
+                  contains: q,
+                  mode: "insensitive",
+                },
+              },
+              {
+                variants: {
+                  some: {
+                    active: true,
+                    label: {
+                      contains: q,
+                      mode: "insensitive",
+                    },
+                  },
+                },
+              },
+            ],
+          }),
+          ...(stock === "available" && {
+            variants: {
+              some: {
+                active: true,
+                stock: { gt: 0 },
+              },
+            },
+          }),
         },
-      },
+        include: {
+          variants: {
+            where: { active: true },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
 
-      orderBy:
-        tri === "az"
-          ? { name: "asc" }
-          : tri === "za"
-            ? { name: "desc" }
-            : tri === "ancien"
-              ? { createdAt: "asc" }
-              : { createdAt: "desc" },
-    }),
+      db.product.findMany({
+        where: { active: true },
+        distinct: ["category"],
+        select: { category: true },
+      }),
+    ]);
 
-    db.product.findMany({
-      where: { active: true },
-      distinct: ["category"],
-      select: { category: true },
-      orderBy: { category: "asc" },
-    }),
-  ]);
+  const filtered = products.filter((product) => {
+    if (!categorie) return true;
 
-  function shopUrl(category?: string) {
+    if (selectedCategory) {
+      return (
+        findCategory(product.category)?.slug ===
+        selectedCategory.slug
+      );
+    }
+
+    return product.category === categorie;
+  });
+
+  function minPrice(product: (typeof products)[number]) {
+    const available = product.variants.filter(
+      (variant) => variant.stock > 0
+    );
+
+    const variants = available.length
+      ? available
+      : product.variants;
+
+    return variants.length
+      ? Math.min(...variants.map((v) => v.price))
+      : null;
+  }
+
+  filtered.sort((a, b) => {
+    if (tri === "az") {
+      return a.name.localeCompare(b.name, "fr");
+    }
+
+    if (tri === "za") {
+      return b.name.localeCompare(a.name, "fr");
+    }
+
+    if (tri === "prix-asc" || tri === "prix-desc") {
+      const priceA = minPrice(a);
+      const priceB = minPrice(b);
+
+      if (priceA === null && priceB === null) return 0;
+      if (priceA === null) return 1;
+      if (priceB === null) return -1;
+
+      return tri === "prix-asc"
+        ? priceA - priceB
+        : priceB - priceA;
+    }
+
+    return tri === "ancien"
+      ? a.createdAt.getTime() - b.createdAt.getTime()
+      : b.createdAt.getTime() - a.createdAt.getTime();
+  });
+
+  const otherCategories = databaseCategories
+    .map((item) => item.category)
+    .filter((category) => !findCategory(category));
+
+  const categoryOptions = [
+    ...CATEGORIES.map((category) => ({
+      value: category.slug,
+      label: category.name,
+    })),
+    ...otherCategories.map((category) => ({
+      value: category,
+      label: category,
+    })),
+  ];
+
+  const currentCategory =
+    selectedCategory?.slug ?? categorie;
+
+  function shopUrl(category = "") {
     const query = new URLSearchParams();
 
     if (q) query.set("q", q);
     if (category) query.set("categorie", category);
     if (tri !== "recent") query.set("tri", tri);
+    if (stock) query.set("stock", stock);
 
-    const search = query.toString();
-
-    return search
-      ? `/boutique?${search}`
+    return query.size
+      ? `/boutique?${query.toString()}`
       : "/boutique";
   }
 
   return (
-    <>
-      {/* FIL D'ARIANE */}
-      <FadeIn>
-        <div className="flex items-center gap-2 text-xs text-[#52615a]">
-          <Link href="/">Accueil</Link>
-          <ChevronRight size={14} />
-          <span className="font-semibold text-brand">
-            Boutique
-          </span>
-        </div>
-      </FadeIn>
+    <div className="flex flex-col gap-10 py-6 md:py-10">
+      <nav
+        aria-label="Fil d'Ariane"
+        className="flex items-center gap-2 text-xs"
+      >
+        <Link href="/">Accueil</Link>
+        <ChevronRight size={14} />
+        <span>Boutique</span>
+      </nav>
 
-      {/* BANNIÈRE BOUTIQUE */}
       <FadeIn>
-        <section className="shop-banner relative isolate flex min-h-[300px] flex-col justify-center overflow-hidden rounded-3xl bg-brand px-6 py-12 md:px-16">
+        <section className="relative isolate flex min-h-[320px] flex-col justify-center overflow-hidden rounded-3xl bg-brand px-6 py-12 md:px-16">
           <div
-            className="absolute inset-0 -z-10 bg-cover bg-center"
+            className="absolute inset-0 -z-20 bg-cover bg-center"
             style={{
               backgroundImage:
                 "url('/images/shop-banner.jpg')",
             }}
           />
 
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a2b1e]/95 via-[#12402f]/75 to-[#12402f]/20" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a2b1e]/95 via-[#12402f]/75 to-transparent" />
 
-          <div className="flex max-w-xl flex-col items-start gap-5">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-              <Sparkles size={16} />
-              The beauty collection
+          <div className="flex max-w-xl flex-col gap-5">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
+              Notre collection
             </span>
 
-            <h1 className="!text-white">
+            <h1 className="text-white!">
               Trouvez votre style.
               <br />
               Révélez votre beauté.
             </h1>
 
             <p className="text-sm leading-relaxed text-white/80 md:text-base">
-              Explorez notre collection de perruques,
-              mèches et tissages. À chaque personnalité,
-              son style.
+              Découvrez une collection pensée pour
+              sublimer votre beauté au quotidien.
             </p>
           </div>
         </section>
       </FadeIn>
 
-      {/* RECHERCHE ET FILTRES */}
-      <FadeIn delay={0.1}>
-        <section className="rounded-3xl border border-[#d5dfd9] bg-white p-5 md:p-8">
-          <div className="mb-6 flex items-center gap-3">
-            <SlidersHorizontal
-              size={20}
-              className="text-brand"
-            />
-
-            <h2 className="!m-0 !text-xl">
-              Explorer la collection
-            </h2>
-          </div>
-
-          <form
-            action="/boutique"
-            method="GET"
-            className="flex flex-col gap-4 md:flex-row md:items-end"
-          >
-            {categorie && (
-              <input
-                type="hidden"
-                name="categorie"
-                value={categorie}
-              />
-            )}
-
-            <div className="flex-1">
-              <label htmlFor="search">
-                Rechercher un produit
-              </label>
-
-              <div className="relative mt-2">
-                <Search
-                  size={20}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#52615a]"
-                />
-
-                <input
-                  id="search"
-                  type="search"
-                  name="q"
-                  defaultValue={q}
-                  placeholder="Perruque, Body Wave, tissage..."
-                  className="!rounded-full !pl-12"
-                />
-              </div>
-            </div>
-
-            <div className="w-full md:w-[220px]">
-              <label htmlFor="sort">Trier par</label>
-
-              <select
-                id="sort"
-                name="tri"
-                defaultValue={tri}
-                className="mt-2 !rounded-full"
-              >
-                <option value="recent">
-                  Nouveautés
-                </option>
-
-                <option value="ancien">
-                  Les plus anciens
-                </option>
-
-                <option value="az">
-                  Nom : A à Z
-                </option>
-
-                <option value="za">
-                  Nom : Z à A
-                </option>
-              </select>
-            </div>
-
-            <button type="submit" className="btn">
-              <Search size={18} />
-              Rechercher
-            </button>
-          </form>
-
-          {/* CATÉGORIES */}
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link
-              href={shopUrl()}
-              aria-current={!categorie ? "page" : undefined}
-              className={`btn ${
-                categorie ? "light" : ""
-              } !min-h-[40px] !text-xs`}
-            >
-              Toute la collection
-            </Link>
-
-            {categories.map(({ category }) => (
-              <Link
-                key={category}
-                href={shopUrl(category)}
-                aria-current={
-                  categorie === category
-                    ? "page"
-                    : undefined
-                }
-                className={`btn ${
-                  categorie === category
-                    ? ""
-                    : "light"
-                } !min-h-[40px] !text-xs`}
-              >
-                {category}
-              </Link>
-            ))}
-          </div>
-        </section>
-      </FadeIn>
-
-      {/* RÉSULTATS */}
-      <section className="flex flex-col gap-6 py-4">
+      <section className="flex flex-col gap-6">
         <FadeIn>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
-                Shop the collection
-              </span>
-
-              <h2>
-                {categorie || "Tous nos produits"}
-              </h2>
-
-              <p className="muted mt-2">
-                {products.length} produit
-                {products.length !== 1 ? "s" : ""}
-                {" disponible"}
-                {products.length !== 1 ? "s" : ""}
-              </p>
-            </div>
-
-            {(q || categorie || tri !== "recent") && (
-              <Link
-                href="/boutique"
-                className="inline-flex items-center gap-2 text-xs font-semibold"
-              >
-                <X size={16} />
-                Réinitialiser les filtres
-              </Link>
-            )}
-          </div>
+          <h2>Explorez nos univers</h2>
         </FadeIn>
 
-        {q && (
-          <FadeIn>
-            <div className="rounded-xl bg-[#e3ece7] px-4 py-3 text-sm text-brand">
-              Résultats pour : <strong>{q}</strong>
-            </div>
-          </FadeIn>
-        )}
+        <div className="grid grid-cols-2! gap-4 lg:grid-cols-4!">
+          {CATEGORIES.map((category, index) => (
+            <FadeIn
+              key={category.slug}
+              delay={index * 0.08}
+            >
+              <CategoryCard category={category} />
+            </FadeIn>
+          ))}
+        </div>
+      </section>
 
-        {/* GRILLE PRODUITS */}
-        {products.length > 0 ? (
+      <section className="rounded-3xl border border-[#d5dfd9] bg-white p-5 md:p-8">
+        <div className="mb-6 flex items-center gap-3">
+          <SlidersHorizontal size={22} />
+          <h2 className="m-0! text-xl!">
+            Rechercher et filtrer
+          </h2>
+        </div>
+
+        <form
+          action="/boutique"
+          method="GET"
+          className="flex flex-col gap-4"
+        >
+          <div className="relative">
+            <Search
+              size={20}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#52615a]"
+            />
+
+            <input
+              name="q"
+              type="search"
+              defaultValue={q}
+              aria-label="Rechercher un produit"
+              placeholder="Perruque, Body Wave, 18 pouces..."
+              className="pl-12!"
+            />
+          </div>
+
+          <div className="grid grid-cols-1! gap-4 md:grid-cols-3!">
+            <label>
+              Catégorie
+              <select
+                name="categorie"
+                defaultValue={currentCategory}
+              >
+                <option value="">
+                  Toutes les catégories
+                </option>
+
+                {categoryOptions.map((category) => (
+                  <option
+                    key={category.value}
+                    value={category.value}
+                  >
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Trier par
+              <select name="tri" defaultValue={tri}>
+                <option value="recent">Nouveautés</option>
+                <option value="prix-asc">
+                  Prix croissant
+                </option>
+                <option value="prix-desc">
+                  Prix décroissant
+                </option>
+                <option value="az">Nom : A à Z</option>
+                <option value="za">Nom : Z à A</option>
+              </select>
+            </label>
+
+            <label>
+              Disponibilité
+              <select name="stock" defaultValue={stock}>
+                <option value="">Tous les produits</option>
+                <option value="available">
+                  En stock uniquement
+                </option>
+              </select>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className="btn">
+              <Search size={18} />
+              Appliquer les filtres
+            </button>
+
+            <Link href="/boutique" className="btn light">
+              Réinitialiser
+            </Link>
+          </div>
+        </form>
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link
+            href={shopUrl()}
+            className={`btn ${categorie ? "light" : ""}`}
+          >
+            Tout
+          </Link>
+
+          {categoryOptions.map((category) => (
+            <Link
+              key={category.value}
+              href={shopUrl(category.value)}
+              className={`btn ${
+                currentCategory === category.value
+                  ? ""
+                  : "light"
+              }`}
+            >
+              {category.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-6">
+        <div>
+          <h2>
+            {selectedCategory?.name ||
+              categorie ||
+              "Tous nos produits"}
+          </h2>
+
+          <p className="muted mt-2">
+            {filtered.length} produit(s)
+          </p>
+        </div>
+
+        {filtered.length ? (
           <div className="grid">
-            {products.map((product, index) => (
+            {filtered.map((product, index) => (
               <FadeIn
                 key={product.id}
-                delay={Math.min(index * 0.08, 0.4)}
+                delay={Math.min(index * 0.05, 0.3)}
                 className="h-full"
               >
                 <ProductCard product={product} />
@@ -309,41 +391,28 @@ export default async function Shop({
             ))}
           </div>
         ) : (
-          <FadeIn>
-            <div className="flex min-h-[320px] flex-col items-center justify-center gap-5 rounded-3xl border border-dashed border-[#d5dfd9] bg-white p-10 text-center">
-              <div className="rounded-full bg-[#e3ece7] p-6">
-                <ShoppingBag
-                  size={40}
-                  className="text-brand"
-                />
-              </div>
+          <div className="flex min-h-[300px] flex-col items-center justify-center gap-5 rounded-3xl border border-dashed border-[#d5dfd9] bg-white p-8 text-center">
+            <ShoppingBag size={42} className="text-brand" />
 
-              <h2>Aucun produit trouvé</h2>
+            <h2>Aucun produit trouvé</h2>
 
-              <p className="muted max-w-md">
-                Essayez une autre recherche ou explorez
-                les autres catégories de notre collection.
-              </p>
+            <p className="muted">
+              Découvrez les autres produits de notre collection.
+            </p>
 
-              <Link href="/boutique" className="btn">
-                Voir toute la collection
-                <ArrowRight size={18} />
-              </Link>
-            </div>
-          </FadeIn>
+            <Link href="/boutique" className="btn">
+              Toute la collection
+            </Link>
+          </div>
         )}
       </section>
 
-      {/* INSPIRATIONS */}
       <FadeIn>
         <section className="flex flex-col items-center gap-5 rounded-3xl bg-[#e3ece7] px-6 py-12 text-center">
-          <Sparkles size={28} className="text-brand" />
+          <h2>Besoin d&apos;inspiration ?</h2>
 
-          <h2>Besoin d'inspiration ?</h2>
-
-          <p className="muted max-w-lg">
-            Découvrez les looks de notre communauté
-            et trouvez votre prochaine coiffure.
+          <p className="muted">
+            Découvrez les looks de notre communauté.
           </p>
 
           <Link href="/galerie" className="btn">
@@ -352,6 +421,6 @@ export default async function Shop({
           </Link>
         </section>
       </FadeIn>
-    </>
+    </div>
   );
 }
