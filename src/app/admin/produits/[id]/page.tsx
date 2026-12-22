@@ -67,6 +67,10 @@ export default async function EditProduct({
     notFound();
   }
 
+  const attributes = await db.product.findMany({ select: { category: true, texture: true } });
+  const categories = [...new Set(attributes.map(p => p.category))].sort((a,b) => a.localeCompare(b,"fr"));
+  const textures = [...new Set(attributes.flatMap(p => p.texture ? [p.texture] : []))].sort((a,b) => a.localeCompare(b,"fr"));
+
   // INDICATEURS DE STOCK
   const totalStock = product.variants.reduce(
     (sum, variant) => sum + variant.stock,
@@ -321,7 +325,7 @@ export default async function EditProduct({
 
             <div className="p-5 md:p-7">
 
-              <ProductForm product={product} />
+              <ProductForm product={product} categories={categories} textures={textures} />
 
             </div>
 

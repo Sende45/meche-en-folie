@@ -1299,6 +1299,7 @@ export const ProductScalarFieldEnum = {
   id: 'id',
   name: 'name',
   category: 'category',
+  texture: 'texture',
   description: 'description',
   imageUrl: 'imageUrl',
   active: 'active',
@@ -1312,6 +1313,8 @@ export const VariantScalarFieldEnum = {
   id: 'id',
   productId: 'productId',
   label: 'label',
+  length: 'length',
+  color: 'color',
   price: 'price',
   stock: 'stock',
   active: 'active'

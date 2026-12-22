@@ -1,11 +1,12 @@
+
 import Link from "next/link";
 import {
   ArrowUpRight,
   ShoppingBag,
-  ImageOff,
 } from "lucide-react";
 
 import { fcfa } from "@/lib/format";
+import { ProductImageSlider } from "@/components/ProductImageSlider";
 
 type Props = {
   product: {
@@ -13,22 +14,31 @@ type Props = {
     name: string;
     category?: string;
     imageUrl: string | null;
+    images?: readonly {
+      url: string;
+      position?: number;
+    }[];
     variants: {
       price: number;
       stock?: number;
       active?: boolean;
     }[];
   };
+  index?: number;
 };
 
-export function ProductCard({ product }: Props) {
+export function ProductCard({
+  product,
+  index = 0,
+}: Props) {
   const variants = product.variants.filter(
     (variant) => variant.active !== false
   );
 
   const available = variants.filter(
     (variant) =>
-      variant.stock === undefined || variant.stock > 0
+      variant.stock === undefined ||
+      variant.stock > 0
   );
 
   const hasStock = available.length > 0;
@@ -41,44 +51,43 @@ export function ProductCard({ product }: Props) {
     ? Math.min(...priceVariants.map((v) => v.price))
     : null;
 
+  const images = [
+    ...(product.imageUrl ? [product.imageUrl] : []),
+    ...(product.images ?? []).map((image) => image.url),
+  ];
+
   return (
     <Link
       href={`/produit/${product.id}`}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d5dfd9] bg-white transition-all duration-300 hover:border-[#c5a572] hover:shadow-lg"
+      className="shop-product-card group flex h-full min-w-0 flex-col"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#e3ece7]">
-        {product.imageUrl ? (
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <ImageOff
-              size={40}
-              strokeWidth={1}
-              className="text-brand/30"
-            />
-          </div>
-        )}
+      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#e3ece7]">
+        <ProductImageSlider
+          images={images}
+          alt={product.name}
+          interval={4000}
+          delay={(index % 6) * 450}
+        />
 
         {!hasStock && (
-          <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-[#52615a]">
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-[#52615a]">
             Indisponible
           </span>
         )}
 
-        <div className="absolute bottom-3 right-3 flex size-10 items-center justify-center rounded-full bg-white text-brand shadow-md transition-colors group-hover:bg-gold">
-          <ArrowUpRight size={20} />
+        <span className="absolute right-3 top-3 z-10 flex size-10 items-center justify-center rounded-full bg-white text-brand shadow-md transition-all duration-300 group-hover:rotate-12 group-hover:bg-gold">
+          <ArrowUpRight size={19} />
+        </span>
+
+        <div className="shop-product-action absolute inset-x-3 bottom-8 z-10 flex items-center justify-center gap-2 rounded-full bg-white/95 px-4 py-3 text-xs font-semibold text-brand shadow-lg backdrop-blur-md">
+          <ShoppingBag size={16} />
+          Découvrir
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2 px-1 py-4">
         {product.category && (
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#9a7945]">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#9a7945]">
             {product.category}
           </span>
         )}
@@ -105,10 +114,7 @@ export function ProductCard({ product }: Props) {
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-2 rounded-full border border-brand px-3 py-3 text-xs font-semibold text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-          <ShoppingBag size={16} />
-          Découvrir
-        </div>
+        <span className="shop-product-line h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
       </div>
     </Link>
   );

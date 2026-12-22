@@ -62,8 +62,6 @@ export async function changeStatus(form: FormData) {
       },
     });
 
-    // Annulation : remise des articles en stock
-
     if (
       status === "CANCELLED" &&
       order.status !== "PENDING"
@@ -86,6 +84,7 @@ export async function changeStatus(form: FormData) {
   });
 
   revalidatePath("/admin", "layout");
+  revalidatePath("/boutique");
 }
 
 // ==========================================
@@ -93,11 +92,7 @@ export async function changeStatus(form: FormData) {
 // ==========================================
 
 const productSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Nom requis")
-    .max(100),
+  name: z.string().trim().min(2, "Nom requis").max(100),
 
   category: z
     .string()
@@ -105,50 +100,131 @@ const productSchema = z.object({
     .min(2, "Catégorie requise")
     .max(50),
 
-  description: z
+  texture: z
     .string()
     .trim()
-    .max(1000),
+    .max(80)
+    .optional()
+    .default(""),
+
+  description: z.string().trim().max(1000),
 
   variants: z
     .string()
     .trim()
-    .min(1, "Ajoutez au moins une variante"),
+    .min(1, "Ajoutez au moins une variante")
+    .max(100000),
 });
 
-// Une variante par ligne : libellé ; prix ; stock
+const variantRowSchema = z.object({
+  label: z.string().trim().max(120),
+  length: z.string().trim().max(3),
+  color: z.string().trim().max(80),
+  price: z.string().trim().min(1),
+  stock: z.string().trim().min(1),
+});
+
+const variantsSchema = z
+  .array(variantRowSchema)
+  .min(1)
+  .max(100);
+
+// ==========================================
+// TRAITEMENT DES VARIANTES
+// ==========================================
 
 function parseVariants(text: string) {
-  return text
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line) => {
-      const [label, price, stock] = line
-        .split(";")
-        .map((s) => s.trim());
+  let raw: unknown;
 
-      const v = {
-        label,
-        price: Number(price),
-        stock: Number(stock),
-      };
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("Format des variantes invalide.");
+  }
 
-      const valid =
-        label &&
-        Number.isInteger(v.price) &&
-        v.price >= 100 &&
-        v.price % 5 === 0 &&
-        Number.isInteger(v.stock) &&
-        v.stock >= 0;
+  const parsed = variantsSchema.safeParse(raw);
 
-      if (!valid) {
-        throw new Error(
-          `Ligne incorrecte : « ${line.trim()} » (prix multiple de 5, minimum 100)`
-        );
-      }
+  if (!parsed.success) {
+    throw new Error(
+      "Vérifiez les informations de vos variantes."
+    );
+  }
 
-      return v;
-    });
+  const labels = new Set<string>();
+
+  return parsed.data.map((row, index) => {
+    const length = row.length
+      ? Number(row.length)
+      : null;
+
+    const color = row.color || null;
+    const price = Number(row.price);
+    const stock = Number(row.stock);
+
+    if (
+      length !== null &&
+      (
+        !Number.isInteger(length) ||
+        length < 1 ||
+        length > 100
+      )
+    ) {
+      throw new Error(
+        `Longueur invalide pour la variante ${index + 1}.`
+      );
+    }
+
+    if (
+      !Number.isInteger(price) ||
+      price < 100 ||
+      price > 2147483645 ||
+      price % 5 !== 0
+    ) {
+      throw new Error(
+        `Prix invalide pour la variante ${index + 1}. Le prix doit être un multiple de 5, minimum 100 FCFA.`
+      );
+    }
+
+    if (
+      !Number.isInteger(stock) ||
+      stock < 0 ||
+      stock > 2147483647
+    ) {
+      throw new Error(
+        `Stock invalide pour la variante ${index + 1}.`
+      );
+    }
+
+    const generatedLabel = [
+      length !== null
+        ? `${length} pouces`
+        : "",
+      color ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    const label =
+      row.label ||
+      generatedLabel ||
+      "Standard";
+
+    if (labels.has(label)) {
+      throw new Error(
+        `La variante « ${label} » existe plusieurs fois.`
+      );
+    }
+
+    labels.add(label);
+
+    return {
+      label,
+      length,
+      color,
+      price,
+      stock,
+    };
+  });
 }
 
 // ==========================================
@@ -171,30 +247,47 @@ export async function saveProduct(
     };
   }
 
-  const { variants: text, ...data } = parsed.data;
+  const {
+    variants: text,
+    texture,
+    ...data
+  } = parsed.data;
 
   const id = String(form.get("id") ?? "");
+
+  let uploadedImage: string | null = null;
+  let previousImage: string | null = null;
 
   try {
     const variants = parseVariants(text);
 
-    const previous = id
-      ? await db.product.findUnique({
-          where: { id },
-          select: {
-            imageUrl: true,
-          },
-        })
-      : null;
+    if (id) {
+      const previous = await db.product.findUnique({
+        where: { id },
+        select: {
+          imageUrl: true,
+        },
+      });
 
-    const imageUrl = await saveImage(
-      form.get("image")
-    );
+      if (!previous) {
+        return {
+          error: "Produit introuvable.",
+        };
+      }
+
+      previousImage = previous.imageUrl;
+    }
+
+    uploadedImage =
+      (await saveImage(form.get("image"))) || null;
 
     const fields = {
       ...data,
+      texture: texture || null,
       active: form.get("active") === "on",
-      ...(imageUrl && { imageUrl }),
+      ...(uploadedImage
+        ? { imageUrl: uploadedImage }
+        : {}),
     };
 
     await db.$transaction(async (tx) => {
@@ -207,7 +300,8 @@ export async function saveProduct(
             data: fields,
           });
 
-      // Les variantes retirées sont masquées
+      // Désactivation des anciennes variantes.
+      // Leurs identifiants sont conservés.
 
       await tx.variant.updateMany({
         where: {
@@ -218,32 +312,48 @@ export async function saveProduct(
         },
       });
 
-      for (const v of variants) {
+      for (const variant of variants) {
         await tx.variant.upsert({
           where: {
             productId_label: {
               productId: product.id,
-              label: v.label,
+              label: variant.label,
             },
           },
+
           update: {
-            ...v,
+            length: variant.length,
+            color: variant.color,
+            price: variant.price,
+            stock: variant.stock,
             active: true,
           },
+
           create: {
-            ...v,
+            ...variant,
             productId: product.id,
+            active: true,
           },
         });
       }
     });
-
-    // Suppression de l'ancienne photo remplacée
-
-    if (imageUrl) {
-      await deleteImage(previous?.imageUrl);
-    }
   } catch (error) {
+    // Nettoyage de la nouvelle photo si
+    // l'enregistrement en base échoue.
+
+    if (
+      uploadedImage &&
+      uploadedImage !== previousImage
+    ) {
+      try {
+        await deleteImage(uploadedImage);
+      } catch {
+        console.error(
+          "Impossible de nettoyer la photo importée."
+        );
+      }
+    }
+
     return {
       error:
         error instanceof Error
@@ -252,7 +362,31 @@ export async function saveProduct(
     };
   }
 
+  // Suppression de l'ancienne photo après
+  // confirmation de l'enregistrement.
+
+  if (
+    uploadedImage &&
+    previousImage &&
+    uploadedImage !== previousImage
+  ) {
+    try {
+      await deleteImage(previousImage);
+    } catch {
+      console.error(
+        "Impossible de supprimer l'ancienne photo."
+      );
+    }
+  }
+
   revalidatePath("/", "layout");
+  revalidatePath("/boutique");
+  revalidatePath("/admin/produits");
+  revalidatePath("/amy");
+
+  if (id) {
+    revalidatePath(`/produit/${id}`);
+  }
 
   redirect("/admin/produits");
 }
@@ -284,11 +418,7 @@ export async function moderateReview(form: FormData) {
 export async function addPhoto(form: FormData) {
   await requireAdmin();
 
-  // Récupération de toutes les photos sélectionnées
-
   const files = form.getAll("images");
-
-  // Compatibilité avec l'ancien formulaire
 
   const values = files.length
     ? files
@@ -310,8 +440,6 @@ export async function addPhoto(form: FormData) {
       : ("CLIENTE" as const);
 
   try {
-    // Enregistrement de chaque photo dans Prisma
-
     await db.galleryPhoto.createMany({
       data: urls.map((url) => ({
         url,
@@ -320,10 +448,7 @@ export async function addPhoto(form: FormData) {
       })),
     });
   } catch (error) {
-    // Nettoyage de Cloudinary si
-    // l'enregistrement en base échoue
-
-    await Promise.all(
+    await Promise.allSettled(
       urls.map((url) => deleteImage(url))
     );
 

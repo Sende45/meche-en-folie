@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,7 +14,7 @@ enum Role {
 }
 
 enum OrderStatus {
-  PENDING // en attente de paiement
+  PENDING
   PAID
   PREPARING
   SHIPPING
@@ -45,25 +46,34 @@ model Product {
   id          String         @id @default(cuid())
   name        String
   category    String
+  texture     String?
   description String
   imageUrl    String?
   active      Boolean        @default(true)
   createdAt   DateTime       @default(now())
   variants    Variant[]
   images      ProductImage[]
+
+  @@index([category])
+  @@index([texture])
+  @@index([active])
 }
 
 model Variant {
   id        String     @id @default(cuid())
   productId String
   product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
-  label     String // ex. "16 pouces · Noir"
-  price     Int // en FCFA
+  label     String
+  length    Int?
+  color     String?
+  price     Int
   stock     Int        @default(0)
   active    Boolean    @default(true)
   cartItems CartItem[]
 
   @@unique([productId, label])
+  @@index([length])
+  @@index([color])
 }
 
 model CartItem {
@@ -103,7 +113,7 @@ model OrderItem {
   orderId   String
   order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   variantId String?
-  name      String // copie au moment de l'achat
+  name      String
   label     String
   price     Int
   quantity  Int

@@ -27,11 +27,13 @@ export type AggregateVariant = {
 }
 
 export type VariantAvgAggregateOutputType = {
+  length: number | null
   price: number | null
   stock: number | null
 }
 
 export type VariantSumAggregateOutputType = {
+  length: number | null
   price: number | null
   stock: number | null
 }
@@ -40,6 +42,8 @@ export type VariantMinAggregateOutputType = {
   id: string | null
   productId: string | null
   label: string | null
+  length: number | null
+  color: string | null
   price: number | null
   stock: number | null
   active: boolean | null
@@ -49,6 +53,8 @@ export type VariantMaxAggregateOutputType = {
   id: string | null
   productId: string | null
   label: string | null
+  length: number | null
+  color: string | null
   price: number | null
   stock: number | null
   active: boolean | null
@@ -58,6 +64,8 @@ export type VariantCountAggregateOutputType = {
   id: number
   productId: number
   label: number
+  length: number
+  color: number
   price: number
   stock: number
   active: number
@@ -66,11 +74,13 @@ export type VariantCountAggregateOutputType = {
 
 
 export type VariantAvgAggregateInputType = {
+  length?: true
   price?: true
   stock?: true
 }
 
 export type VariantSumAggregateInputType = {
+  length?: true
   price?: true
   stock?: true
 }
@@ -79,6 +89,8 @@ export type VariantMinAggregateInputType = {
   id?: true
   productId?: true
   label?: true
+  length?: true
+  color?: true
   price?: true
   stock?: true
   active?: true
@@ -88,6 +100,8 @@ export type VariantMaxAggregateInputType = {
   id?: true
   productId?: true
   label?: true
+  length?: true
+  color?: true
   price?: true
   stock?: true
   active?: true
@@ -97,6 +111,8 @@ export type VariantCountAggregateInputType = {
   id?: true
   productId?: true
   label?: true
+  length?: true
+  color?: true
   price?: true
   stock?: true
   active?: true
@@ -193,6 +209,8 @@ export type VariantGroupByOutputType = {
   id: string
   productId: string
   label: string
+  length: number | null
+  color: string | null
   price: number
   stock: number
   active: boolean
@@ -225,6 +243,8 @@ export type VariantWhereInput = {
   id?: Prisma.StringFilter<"Variant"> | string
   productId?: Prisma.StringFilter<"Variant"> | string
   label?: Prisma.StringFilter<"Variant"> | string
+  length?: Prisma.IntNullableFilter<"Variant"> | number | null
+  color?: Prisma.StringNullableFilter<"Variant"> | string | null
   price?: Prisma.IntFilter<"Variant"> | number
   stock?: Prisma.IntFilter<"Variant"> | number
   active?: Prisma.BoolFilter<"Variant"> | boolean
@@ -236,6 +256,8 @@ export type VariantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   label?: Prisma.SortOrder
+  length?: Prisma.SortOrderInput | Prisma.SortOrder
+  color?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   active?: Prisma.SortOrder
@@ -251,6 +273,8 @@ export type VariantWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.VariantWhereInput | Prisma.VariantWhereInput[]
   productId?: Prisma.StringFilter<"Variant"> | string
   label?: Prisma.StringFilter<"Variant"> | string
+  length?: Prisma.IntNullableFilter<"Variant"> | number | null
+  color?: Prisma.StringNullableFilter<"Variant"> | string | null
   price?: Prisma.IntFilter<"Variant"> | number
   stock?: Prisma.IntFilter<"Variant"> | number
   active?: Prisma.BoolFilter<"Variant"> | boolean
@@ -262,6 +286,8 @@ export type VariantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   label?: Prisma.SortOrder
+  length?: Prisma.SortOrderInput | Prisma.SortOrder
+  color?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   active?: Prisma.SortOrder
@@ -279,6 +305,8 @@ export type VariantScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Variant"> | string
   productId?: Prisma.StringWithAggregatesFilter<"Variant"> | string
   label?: Prisma.StringWithAggregatesFilter<"Variant"> | string
+  length?: Prisma.IntNullableWithAggregatesFilter<"Variant"> | number | null
+  color?: Prisma.StringNullableWithAggregatesFilter<"Variant"> | string | null
   price?: Prisma.IntWithAggregatesFilter<"Variant"> | number
   stock?: Prisma.IntWithAggregatesFilter<"Variant"> | number
   active?: Prisma.BoolWithAggregatesFilter<"Variant"> | boolean
@@ -287,6 +315,8 @@ export type VariantScalarWhereWithAggregatesInput = {
 export type VariantCreateInput = {
   id?: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -298,6 +328,8 @@ export type VariantUncheckedCreateInput = {
   id?: string
   productId: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -307,6 +339,8 @@ export type VariantUncheckedCreateInput = {
 export type VariantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -318,6 +352,8 @@ export type VariantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -328,6 +364,8 @@ export type VariantCreateManyInput = {
   id?: string
   productId: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -336,6 +374,8 @@ export type VariantCreateManyInput = {
 export type VariantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -345,6 +385,8 @@ export type VariantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -369,12 +411,15 @@ export type VariantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   label?: Prisma.SortOrder
+  length?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   active?: Prisma.SortOrder
 }
 
 export type VariantAvgOrderByAggregateInput = {
+  length?: Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
 }
@@ -383,6 +428,8 @@ export type VariantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   label?: Prisma.SortOrder
+  length?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   active?: Prisma.SortOrder
@@ -392,12 +439,15 @@ export type VariantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   label?: Prisma.SortOrder
+  length?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   active?: Prisma.SortOrder
 }
 
 export type VariantSumOrderByAggregateInput = {
+  length?: Prisma.SortOrder
   price?: Prisma.SortOrder
   stock?: Prisma.SortOrder
 }
@@ -449,6 +499,14 @@ export type VariantUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.VariantScalarWhereInput | Prisma.VariantScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -474,6 +532,8 @@ export type VariantUpdateOneRequiredWithoutCartItemsNestedInput = {
 export type VariantCreateWithoutProductInput = {
   id?: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -483,6 +543,8 @@ export type VariantCreateWithoutProductInput = {
 export type VariantUncheckedCreateWithoutProductInput = {
   id?: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -522,6 +584,8 @@ export type VariantScalarWhereInput = {
   id?: Prisma.StringFilter<"Variant"> | string
   productId?: Prisma.StringFilter<"Variant"> | string
   label?: Prisma.StringFilter<"Variant"> | string
+  length?: Prisma.IntNullableFilter<"Variant"> | number | null
+  color?: Prisma.StringNullableFilter<"Variant"> | string | null
   price?: Prisma.IntFilter<"Variant"> | number
   stock?: Prisma.IntFilter<"Variant"> | number
   active?: Prisma.BoolFilter<"Variant"> | boolean
@@ -530,6 +594,8 @@ export type VariantScalarWhereInput = {
 export type VariantCreateWithoutCartItemsInput = {
   id?: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -540,6 +606,8 @@ export type VariantUncheckedCreateWithoutCartItemsInput = {
   id?: string
   productId: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -564,6 +632,8 @@ export type VariantUpdateToOneWithWhereWithoutCartItemsInput = {
 export type VariantUpdateWithoutCartItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -574,6 +644,8 @@ export type VariantUncheckedUpdateWithoutCartItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -582,6 +654,8 @@ export type VariantUncheckedUpdateWithoutCartItemsInput = {
 export type VariantCreateManyProductInput = {
   id?: string
   label: string
+  length?: number | null
+  color?: string | null
   price: number
   stock?: number
   active?: boolean
@@ -590,6 +664,8 @@ export type VariantCreateManyProductInput = {
 export type VariantUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -599,6 +675,8 @@ export type VariantUpdateWithoutProductInput = {
 export type VariantUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -608,6 +686,8 @@ export type VariantUncheckedUpdateWithoutProductInput = {
 export type VariantUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
+  length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.IntFieldUpdateOperationsInput | number
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -648,6 +728,8 @@ export type VariantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   productId?: boolean
   label?: boolean
+  length?: boolean
+  color?: boolean
   price?: boolean
   stock?: boolean
   active?: boolean
@@ -660,6 +742,8 @@ export type VariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   productId?: boolean
   label?: boolean
+  length?: boolean
+  color?: boolean
   price?: boolean
   stock?: boolean
   active?: boolean
@@ -670,6 +754,8 @@ export type VariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   productId?: boolean
   label?: boolean
+  length?: boolean
+  color?: boolean
   price?: boolean
   stock?: boolean
   active?: boolean
@@ -680,12 +766,14 @@ export type VariantSelectScalar = {
   id?: boolean
   productId?: boolean
   label?: boolean
+  length?: boolean
+  color?: boolean
   price?: boolean
   stock?: boolean
   active?: boolean
 }
 
-export type VariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "label" | "price" | "stock" | "active", ExtArgs["result"]["variant"]>
+export type VariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "label" | "length" | "color" | "price" | "stock" | "active", ExtArgs["result"]["variant"]>
 export type VariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   cartItems?: boolean | Prisma.Variant$cartItemsArgs<ExtArgs>
@@ -708,6 +796,8 @@ export type $VariantPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     productId: string
     label: string
+    length: number | null
+    color: string | null
     price: number
     stock: number
     active: boolean
@@ -1139,6 +1229,8 @@ export interface VariantFieldRefs {
   readonly id: Prisma.FieldRef<"Variant", 'String'>
   readonly productId: Prisma.FieldRef<"Variant", 'String'>
   readonly label: Prisma.FieldRef<"Variant", 'String'>
+  readonly length: Prisma.FieldRef<"Variant", 'Int'>
+  readonly color: Prisma.FieldRef<"Variant", 'String'>
   readonly price: Prisma.FieldRef<"Variant", 'Int'>
   readonly stock: Prisma.FieldRef<"Variant", 'Int'>
   readonly active: Prisma.FieldRef<"Variant", 'Boolean'>

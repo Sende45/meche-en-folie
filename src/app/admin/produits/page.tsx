@@ -911,7 +911,7 @@ export default async function AdminProducts({
 
               </div>
 
-              <ProductForm />
+              <ProductForm categories={categories} textures={[...new Set(products.flatMap(p => p.texture ? [p.texture] : []))].sort((a,b) => a.localeCompare(b,"fr"))} />
 
             </div>
 
