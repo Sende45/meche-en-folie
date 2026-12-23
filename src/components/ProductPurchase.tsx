@@ -1,10 +1,18 @@
+
 "use client";
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { ShoppingBag } from "lucide-react";
+
+import {
+  ShoppingBag,
+  Truck,
+  PackageCheck,
+} from "lucide-react";
+
 import { addItem } from "@/app/actions/cart";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PaymentMethods } from "@/components/PaymentMethods";
 import { fcfa } from "@/lib/format";
 
 type Variant = {
@@ -14,11 +22,15 @@ type Variant = {
   stock: number;
 };
 
+type Props = {
+  variants: Variant[];
+  enabledPaymentMethods?: readonly string[];
+};
+
 export function ProductPurchase({
   variants,
-}: {
-  variants: Variant[];
-}) {
+  enabledPaymentMethods = [],
+}: Props) {
   const [selectedId, setSelectedId] = useState(
     variants.find((v) => v.stock > 0)?.id ?? ""
   );
@@ -37,11 +49,14 @@ export function ProductPurchase({
 
   return (
     <form action={addItem} className="space-y-6">
+
       <input
         type="hidden"
         name="variantId"
         value={selectedId}
       />
+
+      {/* VARIANTES */}
 
       <div>
         <h3 className="mb-3 font-semibold">
@@ -49,12 +64,14 @@ export function ProductPurchase({
         </h3>
 
         <div className="space-y-3">
+
           {variants.map((variant) => (
             <motion.button
               key={variant.id}
               type="button"
               whileTap={{ scale: 0.98 }}
               disabled={variant.stock <= 0}
+              aria-pressed={selectedId === variant.id}
               onClick={() => setSelectedId(variant.id)}
               className={`flex w-full items-center justify-between
                 rounded-xl border p-4 transition-all
@@ -70,8 +87,11 @@ export function ProductPurchase({
               <strong>{fcfa(variant.price)}</strong>
             </motion.button>
           ))}
+
         </div>
       </div>
+
+      {/* PRIX ET DISPONIBILITÉ */}
 
       {selected && (
         <motion.div
@@ -91,10 +111,44 @@ export function ProductPurchase({
         </motion.div>
       )}
 
+      {/* AJOUT AU PANIER */}
+
       <SubmitButton>
         <ShoppingBag size={18} />
         Ajouter au panier
       </SubmitButton>
+
+      {/* MOYENS DE PAIEMENT */}
+
+      <div className="flex flex-col gap-5 rounded-2xl border border-[#d5dfd9] bg-white p-5">
+
+        <PaymentMethods
+          enabledMethods={enabledPaymentMethods}
+        />
+
+        <div className="h-px bg-[#d5dfd9]" />
+
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+
+          <div className="flex items-center gap-2 text-xs text-[#52615a]">
+            <Truck
+              size={18}
+              className="text-[#12402f]"
+            />
+            Livraison à Abidjan
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-[#52615a]">
+            <PackageCheck
+              size={18}
+              className="text-[#12402f]"
+            />
+            Suivi de commande
+          </div>
+
+        </div>
+      </div>
+
     </form>
   );
 }

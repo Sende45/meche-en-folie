@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -34,7 +35,7 @@ export function ProductGallery({ name, images }: Props) {
 
   if (!photos.length) {
     return (
-      <div className="flex aspect-[3/4] flex-col items-center justify-center gap-4 rounded-3xl bg-[#e3ece7] text-brand">
+      <div className="flex aspect-square flex-col items-center justify-center gap-4 rounded-3xl bg-[#e3ece7] text-brand">
         <ImageOff size={48} strokeWidth={1} />
         <span>Photo bientôt disponible</span>
       </div>
@@ -43,13 +44,19 @@ export function ProductGallery({ name, images }: Props) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-[#e3ece7]">
+
+      {/* IMAGE PRINCIPALE */}
+
+      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl border border-[#d5dfd9] bg-white">
         <img
           key={photos[index]}
           src={photos[index]}
           alt={`${name} — Photo ${index + 1}`}
-          className="animate-fade-in h-full w-full object-cover"
+          className="animate-fade-in h-full w-full object-contain object-center"
+          decoding="async"
         />
+
+        {/* NAVIGATION ENTRE LES PHOTOS */}
 
         {photos.length > 1 && (
           <>
@@ -78,6 +85,8 @@ export function ProductGallery({ name, images }: Props) {
         )}
       </div>
 
+      {/* MINIATURES */}
+
       {photos.length > 1 && (
         <div className="flex gap-3 overflow-x-auto p-1">
           {photos.map((photo, i) => (
@@ -87,17 +96,18 @@ export function ProductGallery({ name, images }: Props) {
               onClick={() => setSelected(i)}
               aria-label={`Afficher la photo ${i + 1}`}
               aria-pressed={index === i}
-              className={`h-24 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+              className={`h-24 w-24 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all ${
                 index === i
                   ? "border-[#c5a572]"
-                  : "border-transparent opacity-70 hover:opacity-100"
+                  : "border-[#d5dfd9] opacity-70 hover:opacity-100"
               }`}
             >
               <img
                 src={photo}
                 alt={`${name} — Miniature ${i + 1}`}
                 loading="lazy"
-                className="h-full w-full object-cover"
+                decoding="async"
+                className="h-full w-full object-contain object-center"
               />
             </button>
           ))}

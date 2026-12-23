@@ -1,3 +1,5 @@
+import { PaymentMethods } from "@/components/PaymentMethods";
+import { getEnabledPaymentMethods } from "@/lib/payment-methods";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -456,24 +458,7 @@ export default async function RootLayout({
                 lors de votre commande.
               </p>
 
-              <div className="flex flex-wrap gap-2">
-
-                {[
-                  "Wave",
-                  "Orange Money",
-                  "MTN MoMo",
-                  "Moov Money",
-                  "Carte bancaire",
-                ].map((method) => (
-                  <span
-                    key={method}
-                    className="rounded-md bg-white/10 px-3 py-2 text-xs font-semibold text-white"
-                  >
-                    {method}
-                  </span>
-                ))}
-
-              </div>
+              <PaymentMethods dark showTitle={false} enabledMethods={getEnabledPaymentMethods()} />
 
             </div>
 

@@ -1,4 +1,5 @@
-
+import { PaymentMethods } from "@/components/PaymentMethods";
+import { getEnabledPaymentMethods } from "@/lib/payment-methods";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -268,30 +269,7 @@ export default async function CheckoutPage() {
                     lors de la prochaine étape.
                   </p>
 
-                  <div className="flex flex-wrap gap-2">
-
-                    <span className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-bold text-sky-600">
-                      Wave
-                    </span>
-
-                    <span className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-bold text-orange-600">
-                      Orange Money
-                    </span>
-
-                    <span className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-bold text-yellow-800">
-                      MTN MoMo
-                    </span>
-
-                    <span className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700">
-                      Moov Money
-                    </span>
-
-                    <span className="inline-flex items-center gap-2 rounded-xl border border-[#d5dfd9] bg-[#f6f8f6] px-4 py-3 text-sm font-bold text-brand">
-                      <CreditCard size={18} />
-                      Carte bancaire
-                    </span>
-
-                  </div>
+                  <PaymentMethods showTitle={false} enabledMethods={getEnabledPaymentMethods()} />
 
                   <div className="flex items-start gap-3 rounded-xl bg-[#e3ece7] p-4">
                     <LockKeyhole
@@ -357,7 +335,7 @@ export default async function CheckoutPage() {
                           alt={variant.product.name}
                           fill
                           sizes="80px"
-                          className="object-cover"
+                          className="object-contain object-center"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">

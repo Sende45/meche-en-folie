@@ -61,12 +61,16 @@ export function ProductCard({
       href={`/produit/${product.id}`}
       className="shop-product-card group flex h-full min-w-0 flex-col"
     >
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#e3ece7]">
+      {/* IMAGE DU PRODUIT */}
+
+      <div className="relative aspect-square overflow-hidden rounded-xl border border-[#d5dfd9] bg-white">
         <ProductImageSlider
           images={images}
           alt={product.name}
           interval={4000}
           delay={(index % 6) * 450}
+          objectFit="contain"
+          enableZoom={false}
         />
 
         {!hasStock && (
@@ -78,12 +82,9 @@ export function ProductCard({
         <span className="absolute right-3 top-3 z-10 flex size-10 items-center justify-center rounded-full bg-white text-brand shadow-md transition-all duration-300 group-hover:rotate-12 group-hover:bg-gold">
           <ArrowUpRight size={19} />
         </span>
-
-        <div className="shop-product-action absolute inset-x-3 bottom-8 z-10 flex items-center justify-center gap-2 rounded-full bg-white/95 px-4 py-3 text-xs font-semibold text-brand shadow-lg backdrop-blur-md">
-          <ShoppingBag size={16} />
-          Découvrir
-        </div>
       </div>
+
+      {/* INFORMATIONS DU PRODUIT */}
 
       <div className="flex flex-1 flex-col gap-2 px-1 py-4">
         {product.category && (
@@ -112,6 +113,13 @@ export function ProductCard({
               Prix non disponible
             </span>
           )}
+        </div>
+
+        {/* BOUTON DÉCOUVRIR */}
+
+        <div className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#d5dfd9] bg-white px-4 py-3 text-xs font-semibold text-brand transition-colors duration-300 group-hover:border-[#c5a572] group-hover:bg-[#e3ece7]">
+          <ShoppingBag size={16} />
+          Découvrir
         </div>
 
         <span className="shop-product-line h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />

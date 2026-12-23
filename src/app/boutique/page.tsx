@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -111,10 +112,36 @@ export default async function Shop({
   const categoryMap = new Map<string,string>();
   for (const p of products) categoryMap.set(categoryKey(p.category), findCategory(p.category)?.name ?? p.category);
   const categoryOptions = [...categoryMap].map(([value,label]) => ({value,label})).sort((a,b) => a.label.localeCompare(b.label,"fr"));
+
   const filtered = products.filter(p => {
     if (categorie && categoryKey(p.category) !== categoryKey(categorie)) return false;
     if (texture && norm(p.texture ?? "") !== norm(texture)) return false;
-    if (q && !norm([p.name,p.category,p.description,p.texture ?? "",...p.variants.map(v => v.label)].join(" ")).includes(norm(q))) return false;
+
+    if (q) {
+      const category = findCategory(p.category);
+
+      const searchableText = norm([
+        p.name,
+        p.category,
+        p.description,
+        p.texture ?? "",
+        category?.name ?? "",
+        category?.slug ?? "",
+        ...(category?.aliases ?? []),
+        ...p.variants.flatMap((v) => [
+          v.label,
+          v.color ?? "",
+          v.length !== null ? `${v.length} pouces` : "",
+        ]),
+      ].join(" "));
+
+      const keywords = norm(q).split(/\s+/).filter(Boolean);
+
+      if (!keywords.every((keyword) => searchableText.includes(keyword))) {
+        return false;
+      }
+    }
+
     return true;
   }).map(p => ({ ...p, variants: p.variants.filter(v =>
     (stock !== "available" || v.stock > 0) &&

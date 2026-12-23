@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,8 @@ import {
 import { db } from "@/lib/db";
 import { fcfa } from "@/lib/format";
 import { categoryUrl } from "@/lib/categories";
+import { getEnabledPaymentMethods } from "@/lib/payment-methods";
+
 import { ProductCard } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
@@ -75,6 +78,9 @@ export default async function ProductPage({
     (variant) => variant.stock > 0
   );
 
+  const enabledPaymentMethods =
+    getEnabledPaymentMethods();
+
   const photos = [
     ...(product.imageUrl ? [product.imageUrl] : []),
     ...product.images.map((image) => image.url),
@@ -97,6 +103,9 @@ export default async function ProductPage({
 
   return (
     <div className="flex flex-col gap-8 py-6 md:py-10">
+
+      {/* FIL D'ARIANE */}
+
       <nav
         aria-label="Fil d'Ariane"
         className="flex flex-wrap items-center gap-2 text-xs text-[#52615a]"
@@ -118,6 +127,8 @@ export default async function ProductPage({
         </span>
       </nav>
 
+      {/* RETOUR À LA BOUTIQUE */}
+
       <Link
         href="/boutique"
         className="inline-flex w-fit items-center gap-2 text-sm font-semibold"
@@ -126,7 +137,12 @@ export default async function ProductPage({
         Retour à la boutique
       </Link>
 
+      {/* CONTENU PRINCIPAL */}
+
       <section className="grid grid-cols-1! items-start gap-8 lg:grid-cols-2! lg:gap-16">
+
+        {/* GALERIE PHOTOS */}
+
         <FadeIn>
           <ProductGallery
             key={product.id}
@@ -135,15 +151,22 @@ export default async function ProductPage({
           />
         </FadeIn>
 
+        {/* INFORMATIONS PRODUIT */}
+
         <FadeIn delay={0.1}>
+
           <div className="flex flex-col gap-6 lg:py-6">
+
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9a7945]">
               Mèches en Folie
             </span>
 
             <h1>{product.name}</h1>
 
+            {/* DISPONIBILITÉ */}
+
             <div className="flex items-center gap-3">
+
               <span
                 className={`size-2.5 rounded-full ${
                   available.length
@@ -157,10 +180,14 @@ export default async function ProductPage({
                   ? "Disponible"
                   : "Rupture de stock"}
               </span>
+
             </div>
+
+            {/* PRIX */}
 
             {available.length > 0 && (
               <div>
+
                 <span className="muted">
                   À partir de
                 </span>
@@ -168,8 +195,11 @@ export default async function ProductPage({
                 <p className="text-3xl font-bold text-brand">
                   {fcfa(available[0].price)}
                 </p>
+
               </div>
             )}
+
+            {/* DESCRIPTION */}
 
             <p className="whitespace-pre-line leading-relaxed text-[#52615a]">
               {product.description}
@@ -177,8 +207,11 @@ export default async function ProductPage({
 
             <div className="h-px bg-[#d5dfd9]" />
 
+            {/* VARIANTES, ACHAT ET MOYENS DE PAIEMENT */}
+
             {available.length > 0 ? (
               <ProductPurchase
+                enabledPaymentMethods={enabledPaymentMethods}
                 variants={available.map((variant) => ({
                   id: variant.id,
                   label: variant.label,
@@ -194,7 +227,10 @@ export default async function ProductPage({
               </div>
             )}
 
+            {/* SERVICES ET RÉASSURANCE */}
+
             <div className="flex flex-col gap-5 rounded-2xl border border-[#d5dfd9] bg-white p-6">
+
               {[
                 {
                   icon: Truck,
@@ -225,6 +261,7 @@ export default async function ProductPage({
                     />
 
                     <div>
+
                       <p className="text-sm font-bold">
                         {service.title}
                       </p>
@@ -232,28 +269,40 @@ export default async function ProductPage({
                       <p className="muted">
                         {service.text}
                       </p>
+
                     </div>
                   </div>
                 );
               })}
+
             </div>
 
+            {/* INFORMATIONS COMPLÉMENTAIRES */}
+
             <div className="flex flex-col divide-y divide-[#d5dfd9] rounded-2xl border border-[#d5dfd9] bg-white px-5">
+
               <details className="py-4">
+
                 <summary className="cursor-pointer font-semibold text-brand">
                   Informations complémentaires
                 </summary>
 
                 <div className="flex flex-col gap-3 pt-4 text-sm text-[#52615a]">
+
                   <p>Catégorie : {product.category}</p>
 
                   <p className="whitespace-pre-line">
                     {product.description}
                   </p>
+
                 </div>
+
               </details>
 
+              {/* ENTRETIEN */}
+
               <details className="py-4">
+
                 <summary className="cursor-pointer font-semibold text-brand">
                   Conseils d'entretien
                 </summary>
@@ -263,9 +312,13 @@ export default async function ProductPage({
                   adaptés à la matière et à la texture de
                   votre produit.
                 </p>
+
               </details>
 
+              {/* LIVRAISON */}
+
               <details className="py-4">
+
                 <summary className="cursor-pointer font-semibold text-brand">
                   Livraison et assistance
                 </summary>
@@ -281,24 +334,37 @@ export default async function ProductPage({
                 >
                   Contacter nos boutiques
                 </Link>
+
               </details>
+
             </div>
+
           </div>
+
         </FadeIn>
+
       </section>
 
+      {/* PRODUITS SIMILAIRES */}
+
       {relatedProducts.length > 0 && (
+
         <section className="flex flex-col gap-6 py-10">
+
           <FadeIn>
+
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9a7945]">
               Complétez votre look
             </span>
 
             <h2>Vous aimerez aussi</h2>
+
           </FadeIn>
 
           <div className="grid">
+
             {relatedProducts.map((item, index) => (
+
               <FadeIn
                 key={item.id}
                 delay={index * 0.08}
@@ -306,10 +372,15 @@ export default async function ProductPage({
               >
                 <ProductCard product={item} />
               </FadeIn>
+
             ))}
+
           </div>
+
         </section>
+
       )}
+
     </div>
   );
 }

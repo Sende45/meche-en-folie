@@ -95,10 +95,14 @@ export function ShopFilters({
           {/* RECHERCHE */}
 
           <div className="relative">
-            <Search
-              size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#52615a]"
-            />
+            <button
+              type="submit"
+              aria-label="Lancer la recherche"
+              title="Rechercher"
+              className="absolute left-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#52615a] transition-colors hover:bg-[#e3ece7] hover:text-brand"
+            >
+              <Search size={17} />
+            </button>
 
             <input
               type="search"
@@ -106,6 +110,8 @@ export function ShopFilters({
               defaultValue={q}
               aria-label="Rechercher"
               placeholder="Rechercher..."
+              maxLength={100}
+              autoComplete="off"
               className="pl-10! text-xs!"
             />
           </div>

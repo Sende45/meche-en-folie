@@ -12,6 +12,8 @@ type Props = {
   delay?: number;
   showIndicators?: boolean;
   className?: string;
+  objectFit?: "cover" | "contain";
+  enableZoom?: boolean;
 };
 
 export function ProductImageSlider({
@@ -21,6 +23,8 @@ export function ProductImageSlider({
   delay = 0,
   showIndicators = true,
   className = "",
+  objectFit = "cover",
+  enableZoom = true,
 }: Props) {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
@@ -119,18 +123,49 @@ export function ProductImageSlider({
                   : [...previous, image]
               )
             }
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            className={`absolute inset-0 h-full w-full object-center transition-opacity duration-700 ${
+              objectFit === "contain"
+                ? "object-contain"
+                : "object-cover"
+            } ${
               i === currentIndex
                 ? "opacity-100"
                 : "opacity-0"
             }`}
             style={{
-              animation:
-                i === currentIndex && !reduceMotion
-                  ? count === 1
-                    ? "shopImageZoom 8s ease-in-out infinite alternate"
-                    : `shopImageZoom ${interval + delay + 1000}ms ease-out both`
-                  : undefined,
+              animationName:
+                enableZoom &&
+                i === currentIndex &&
+                !reduceMotion
+                  ? "shopImageZoom"
+                  : "none",
+
+              animationDuration:
+                count === 1
+                  ? "8s"
+                  : `${interval + delay + 1000}ms`,
+
+              animationTimingFunction:
+                count === 1
+                  ? "ease-in-out"
+                  : "ease-out",
+
+              animationDelay: "0ms",
+
+              animationIterationCount:
+                count === 1
+                  ? "infinite"
+                  : 1,
+
+              animationDirection:
+                count === 1
+                  ? "alternate"
+                  : "normal",
+
+              animationFillMode:
+                count === 1
+                  ? "none"
+                  : "both",
 
               animationPlayState:
                 paused || !visible
@@ -138,8 +173,12 @@ export function ProductImageSlider({
                   : "running",
 
               willChange:
-                i === currentIndex && visible && !reduceMotion
-                  ? "transform, opacity"
+                i === currentIndex &&
+                visible &&
+                !reduceMotion
+                  ? enableZoom
+                    ? "transform, opacity"
+                    : "opacity"
                   : "auto",
             }}
           />
